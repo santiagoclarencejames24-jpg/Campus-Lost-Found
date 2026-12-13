@@ -1,6 +1,7 @@
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 import java.awt.*;
 
 // ===============================
@@ -67,12 +68,10 @@ class Driver extends Person {
 class DestinationRequest {
     private Student student;
     private String destination;
-    private String status;
 
     public DestinationRequest(Student student, String destination) {
         this.student = student;
         this.destination = destination;
-        this.status = "Waiting";
     }
 
     public Student getStudent() {
@@ -81,14 +80,6 @@ class DestinationRequest {
 
     public String getDestination() {
         return destination;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
     }
 }
 
@@ -120,6 +111,20 @@ class ShuttleSystem {
     public static int getCount() {
         return count;
     }
+
+    // REMOVE STUDENT AFTER DROP-OFF
+    public static void removeRequest(int index) {
+
+        if (index >= 0 && index < count) {
+
+            for (int i = index; i < count - 1; i++) {
+                requests[i] = requests[i + 1];
+            }
+
+            requests[count - 1] = null;
+            count--;
+        }
+    }
 }
 
 // ===============================
@@ -131,23 +136,40 @@ class StudentWindow extends JFrame {
     private JTextField nameField;
     private JComboBox<String> destinationBox;
 
+    Color blue = new Color(37, 99, 235);
+    Color navy = new Color(30, 58, 100);
+    Color lightBlue = new Color(219, 234, 254);
+    Color background = new Color(241, 245, 249);
+
     public StudentWindow() {
 
         setTitle("University Shuttle - Student");
-        setSize(450, 420);
+        setSize(450, 480);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocation(150, 150);
+        setLocation(100, 150);
 
-        JPanel panel = new JPanel();
-        panel.setBackground(new Color(245, 247, 250));
-        panel.setBorder(BorderFactory.createEmptyBorder(25, 30, 25, 30));
-        panel.setLayout(new GridLayout(0, 1, 8, 8));
+        JPanel mainPanel = new JPanel(new BorderLayout());
+        mainPanel.setBackground(background);
+
+        // HEADER
+        JPanel header = new JPanel(new GridLayout(2, 1));
+        header.setBackground(navy);
+        header.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         JLabel title = new JLabel("UNIVERSITY SHUTTLE");
-        title.setFont(new Font("Arial", Font.BOLD, 22));
-        title.setForeground(new Color(37, 99, 235));
+        title.setForeground(Color.WHITE);
+        title.setFont(new Font("Arial", Font.BOLD, 23));
 
         JLabel subtitle = new JLabel("Student Destination Registration");
+        subtitle.setForeground(lightBlue);
+
+        header.add(title);
+        header.add(subtitle);
+
+        // FORM
+        JPanel form = new JPanel(new GridLayout(0, 1, 8, 8));
+        form.setBackground(background);
+        form.setBorder(BorderFactory.createEmptyBorder(25, 30, 25, 30));
 
         idField = new JTextField();
         nameField = new JTextField();
@@ -164,25 +186,27 @@ class StudentWindow extends JFrame {
         destinationBox = new JComboBox<>(destinations);
 
         JButton submitButton = new JButton("SUBMIT DESTINATION");
-        submitButton.setBackground(new Color(37, 99, 235));
+        submitButton.setBackground(blue);
         submitButton.setForeground(Color.WHITE);
+        submitButton.setFont(new Font("Arial", Font.BOLD, 14));
         submitButton.setFocusPainted(false);
 
-        panel.add(title);
-        panel.add(subtitle);
+        form.add(new JLabel("Student ID:"));
+        form.add(idField);
 
-        panel.add(new JLabel("Student ID:"));
-        panel.add(idField);
+        form.add(new JLabel("Student Name:"));
+        form.add(nameField);
 
-        panel.add(new JLabel("Student Name:"));
-        panel.add(nameField);
+        form.add(new JLabel("Select Destination:"));
+        form.add(destinationBox);
 
-        panel.add(new JLabel("Select Destination:"));
-        panel.add(destinationBox);
+        form.add(new JLabel(""));
+        form.add(submitButton);
 
-        panel.add(submitButton);
+        mainPanel.add(header, BorderLayout.NORTH);
+        mainPanel.add(form, BorderLayout.CENTER);
 
-        add(panel);
+        add(mainPanel);
 
         submitButton.addActionListener(e -> submitDestination());
 
@@ -196,10 +220,14 @@ class StudentWindow extends JFrame {
         String destination = (String) destinationBox.getSelectedItem();
 
         if (id.isEmpty() || name.isEmpty()) {
+
             JOptionPane.showMessageDialog(
                 this,
-                "Please complete all fields!"
+                "Please complete all fields!",
+                "Missing Information",
+                JOptionPane.WARNING_MESSAGE
             );
+
             return;
         }
 
@@ -212,7 +240,9 @@ class StudentWindow extends JFrame {
 
             JOptionPane.showMessageDialog(
                 this,
-                "Destination successfully submitted!"
+                "Destination successfully submitted!",
+                "Success",
+                JOptionPane.INFORMATION_MESSAGE
             );
 
             DriverWindow.refreshTable();
@@ -224,7 +254,9 @@ class StudentWindow extends JFrame {
 
             JOptionPane.showMessageDialog(
                 this,
-                "The request list is full!"
+                "The request list is full!",
+                "Error",
+                JOptionPane.ERROR_MESSAGE
             );
         }
     }
@@ -237,32 +269,52 @@ class DriverWindow extends JFrame {
 
     private static DefaultTableModel model;
     private static JTable table;
+    private JLabel countLabel;
+
+    static Color blue = new Color(37, 99, 235);
+    static Color navy = new Color(30, 58, 100);
+    static Color green = new Color(22, 163, 74);
+    static Color orange = new Color(234, 139, 22);
+    static Color background = new Color(241, 245, 249);
 
     public DriverWindow() {
 
         setTitle("University Shuttle - Driver");
-        setSize(750, 450);
+        setSize(800, 500);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocation(620, 150);
+        setLocation(580, 150);
 
-        JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
-        mainPanel.setBackground(new Color(245, 247, 250));
+        JPanel mainPanel = new JPanel(new BorderLayout(10, 15));
+        mainPanel.setBackground(background);
         mainPanel.setBorder(
             BorderFactory.createEmptyBorder(20, 20, 20, 20)
         );
 
+        // HEADER
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(navy);
+        header.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
+
         JLabel title = new JLabel("DRIVER DASHBOARD");
         title.setFont(new Font("Arial", Font.BOLD, 23));
-        title.setForeground(new Color(37, 99, 235));
+        title.setForeground(Color.WHITE);
 
+        countLabel = new JLabel("Waiting Students: 0");
+        countLabel.setForeground(Color.WHITE);
+        countLabel.setFont(new Font("Arial", Font.BOLD, 14));
+
+        header.add(title, BorderLayout.NORTH);
+        header.add(countLabel, BorderLayout.SOUTH);
+
+        // TABLE
         String[] columns = {
             "Student ID",
             "Student Name",
-            "Destination",
-            "Status"
+            "Destination"
         };
 
         model = new DefaultTableModel(columns, 0) {
+
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -270,24 +322,42 @@ class DriverWindow extends JFrame {
         };
 
         table = new JTable(model);
-        table.setRowHeight(28);
+        table.setRowHeight(35);
+        table.setFont(new Font("Arial", Font.PLAIN, 14));
+        table.setSelectionBackground(new Color(191, 219, 254));
+        table.setSelectionForeground(Color.BLACK);
+
+        JTableHeader tableHeader = table.getTableHeader();
+        tableHeader.setBackground(blue);
+        tableHeader.setForeground(Color.WHITE);
+        tableHeader.setFont(new Font("Arial", Font.BOLD, 14));
+        tableHeader.setPreferredSize(new Dimension(100, 35));
 
         JScrollPane scrollPane = new JScrollPane(table);
+        scrollPane.getViewport().setBackground(Color.WHITE);
 
+        // BUTTONS
         JButton refreshButton = new JButton("REFRESH");
         JButton droppedButton = new JButton("MARK AS DROPPED OFF");
 
-        refreshButton.setBackground(new Color(37, 99, 235));
+        refreshButton.setBackground(blue);
         refreshButton.setForeground(Color.WHITE);
 
-        droppedButton.setBackground(new Color(22, 163, 74));
+        droppedButton.setBackground(green);
         droppedButton.setForeground(Color.WHITE);
 
+        refreshButton.setFocusPainted(false);
+        droppedButton.setFocusPainted(false);
+
+        refreshButton.setFont(new Font("Arial", Font.BOLD, 13));
+        droppedButton.setFont(new Font("Arial", Font.BOLD, 13));
+
         JPanel buttonPanel = new JPanel();
+        buttonPanel.setBackground(background);
         buttonPanel.add(refreshButton);
         buttonPanel.add(droppedButton);
 
-        mainPanel.add(title, BorderLayout.NORTH);
+        mainPanel.add(header, BorderLayout.NORTH);
         mainPanel.add(scrollPane, BorderLayout.CENTER);
         mainPanel.add(buttonPanel, BorderLayout.SOUTH);
 
@@ -302,6 +372,7 @@ class DriverWindow extends JFrame {
         setVisible(true);
     }
 
+    // REFRESH TABLE
     public static void refreshTable() {
 
         if (model == null) {
@@ -320,14 +391,25 @@ class DriverWindow extends JFrame {
             Object[] row = {
                 student.getId(),
                 student.getName(),
-                requests[i].getDestination(),
-                requests[i].getStatus()
+                requests[i].getDestination()
             };
 
             model.addRow(row);
         }
+
+        // UPDATE WAITING COUNT
+        // The count label is updated separately below.
+        if (table != null && table.getParent() != null) {
+            Container parent = table.getTopLevelAncestor();
+            if (parent instanceof DriverWindow) {
+                ((DriverWindow) parent).countLabel.setText(
+                    "Waiting Students: " + ShuttleSystem.getCount()
+                );
+            }
+        }
     }
 
+    // MARK STUDENT AS DROPPED OFF
     private void markDroppedOff() {
 
         int selectedRow = table.getSelectedRow();
@@ -336,33 +418,37 @@ class DriverWindow extends JFrame {
 
             JOptionPane.showMessageDialog(
                 this,
-                "Please select a student first!"
+                "Please select a student first!",
+                "No Student Selected",
+                JOptionPane.WARNING_MESSAGE
             );
 
             return;
         }
 
-        DestinationRequest[] requests =
-                ShuttleSystem.getRequests();
+        int confirm = JOptionPane.showConfirmDialog(
+            this,
+            "Has this student been dropped off?",
+            "Confirm Drop-off",
+            JOptionPane.YES_NO_OPTION
+        );
 
-        if (requests[selectedRow].getStatus().equals("Dropped Off")) {
+        if (confirm == JOptionPane.YES_OPTION) {
+
+            // REMOVE STUDENT FROM THE ARRAY
+            ShuttleSystem.removeRequest(selectedRow);
+
+            // UPDATE DRIVER TABLE
+            refreshTable();
 
             JOptionPane.showMessageDialog(
                 this,
-                "This student has already been dropped off!"
+                "Student successfully dropped off!\n"
+                + "Removed from the waiting list.",
+                "Drop-off Complete",
+                JOptionPane.INFORMATION_MESSAGE
             );
-
-            return;
         }
-
-        requests[selectedRow].setStatus("Dropped Off");
-
-        refreshTable();
-
-        JOptionPane.showMessageDialog(
-            this,
-            "Student successfully marked as dropped off!"
-        );
     }
 }
 
