@@ -4,9 +4,8 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import java.awt.*;
 
-// ===============================
+
 // PARENT CLASS
-// ===============================
 class Person {
     private String id;
     private String name;
@@ -30,9 +29,8 @@ class Person {
     }
 }
 
-// ===============================
+
 // STUDENT CLASS
-// ===============================
 class Student extends Person {
 
     public Student(String id, String name) {
@@ -46,9 +44,8 @@ class Student extends Person {
     }
 }
 
-// ===============================
+
 // DRIVER CLASS
-// ===============================
 class Driver extends Person {
 
     public Driver(String id, String name) {
@@ -62,9 +59,7 @@ class Driver extends Person {
     }
 }
 
-// ===============================
 // DESTINATION REQUEST CLASS
-// ===============================
 class DestinationRequest {
     private Student student;
     private String destination;
@@ -83,9 +78,8 @@ class DestinationRequest {
     }
 }
 
-// ===============================
+
 // TRANSPORTATION SYSTEM
-// ===============================
 class ShuttleSystem {
 
     private static DestinationRequest[] requests =
@@ -127,9 +121,8 @@ class ShuttleSystem {
     }
 }
 
-// ===============================
+
 // STUDENT WINDOW
-// ===============================
 class StudentWindow extends JFrame {
 
     private JTextField idField;
@@ -180,7 +173,8 @@ class StudentWindow extends JFrame {
             "Administration Building",
             "Engineering Building",
             "Cafeteria",
-            "Gymnasium"
+            "Gymnasium",
+            "CITE Building"
         };
 
         destinationBox = new JComboBox<>(destinations);
@@ -262,9 +256,8 @@ class StudentWindow extends JFrame {
     }
 }
 
-// ===============================
+
 // DRIVER WINDOW
-// ===============================
 class DriverWindow extends JFrame {
 
     private static DefaultTableModel model;
@@ -452,9 +445,8 @@ class DriverWindow extends JFrame {
     }
 }
 
-// ===============================
+
 // MAIN CLASS
-// ===============================
 public class ShuttleManagement {
 
     public static void main(String[] args) {
